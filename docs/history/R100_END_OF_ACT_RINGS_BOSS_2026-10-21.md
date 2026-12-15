@@ -1,0 +1,25 @@
+# r100 (builds on r99)
+
+1. **Act-end objects / giant rings / signpost / capsule (bug 2).** `widescreen_adjust_camera_limits` now shifts only the START limit. The END limit stays native, so the act-end camera lock is 6176 as in 4:3 (it was 6121), Sonic can reach x=6324 and touch the giant ring at x=6312 (verified: special stage starts in wide mode), and objects positioned relative to the camera lock land where the original puts them. The right band beyond the level edge shows ordinary scenery.
+2. **Boss duplicate graphics (bug 3).** For plane 0 on boss screens there is no ROM map, and the renderer extended the live native edge column outward; with the boss drawn on plane 0 that replicated the boss's edge tile across the right band. Edge extension now only happens for a uniform backdrop column (edge == inward neighbour for every ring row); otherwise the cell stays transparent. `WIDENOEDGEUNIFORM=1` restores the old behaviour.
+3. **Rings that never vanish (bug 1).** Two causes: (a) my r97 ring repair treated the game's own erase (it writes `0x0000` to remove a collected ring) as "never written" and restored the ring from the ROM map. The K2GE now tracks which plane-map cells the game has ever written (`ring_cell_written`) and the repair only fills never-written cells. (b) Side-band cells came from the static ROM map even after the game erased them; a side cell the game explicitly blanked (history) now stays blank (`WIDENOERASEHISTORY=1` disables).
+4. **Mid-stage toggle (from r98).** `sync_live_widescreen_state()` shifts/restores the camera limit START of both planes when widescreen is toggled during a stage, tracking exactly what was shifted (`m_shift_*`) so a later restore never subtracts from limits the game rewrote.
+
+Rings are plane-0 tiles (2x2 ring blocks; tile patterns 1-4 animate the spin; the old "hanging post" was a ring seen edge-on). Verified headless only. Frames checked: ring pickup 1366-1432, waterfall 1476, loop 2140, act-1 end + special stage, Act 2 boss entrance (9984-10296). Not verified on Windows; levels 8/12-14 remain 4:3.
+New diagnostics: OBJDUMP[:f2] (+OBJMINX), OAMDUMP, WIDEON/WIDEOFF=<frame>, WIDERINGWRITES=lo:hi, WIDEWINDUMP, EXTFRAME, WIDENOLIVESYNC.
+
+## r101: widescreen stays on through the level title card
+Before: `InitLevel` turned the patches on, then the title card (`kShowTitleCard`) turned them OFF (camera limits restored to 4:3) and `kTitleCardEnd` turned them back ON mid stage start, so the stage's object/tile/ring state was created under 4:3 rules and then flipped to 16:9.
+Now: in every level that is not already forced 4:3 (not maps 8, 12, 13, 14) the game patches and the shifted camera limits stay ON from `InitLevel` through the card. Only the PRESENTATION of the card stays 4:3 (`rt::widescreen_title_card`; its sprites are laid out for 4:3). The extended pipeline runs unseen during the card. Old behaviour for A/B: `WIDELEGACYTITLECARD=1`.
+Side effect handled: because the camera now starts at the shifted limit, world 64-118 (left band) is never streamed into the tile ring, so until the ROM oracle calibrates the band comes from edge extension. The boss-safe "uniform column only" rule is limited to plane 0 so plane-1 scenery still extends.
+Verified headless: card shown 4:3, first gameplay frame already clean 270px, camera limits consistent at Act 1 and Act 2 start (limS=119), 16/16 tests. NOT verified: that this removes the ring-never-vanishes symptom in your build (in headless, ring cells stay erased after r100 with or without this change).
+
+## r102
+- Reverted the r101 forced-wide title card (it broke the card and did not change the ring behaviour). Default is the original card handling (patches off during the card). `WIDEFORCECARDWIDE=1` keeps the r101 experiment.
+- Ring bug NOT reproduced headless: in wide mode every ring pickup erases its 2x2 tiles exactly as in 4:3 (68 erases/71 draws wide vs 72/91 in 4:3 over the same stretch), real SDL-frontend frames show rings vanishing normally, and the earlier causes (r97 repair resurrecting erased cells; ROM side cells not honouring erases) are fixed.
+- `Run-Widescreen-RingDebug.bat` lets you switch each ring/tile feature off one at a time to bisect which one (if any) is involved in your case.
+
+## r103: ring trace
+- `WIDERINGTRACE=<path>` (or `Run-Widescreen-RingTrace.bat`) writes `RINGS f=<frame> count=<n> sonic cam wide` on every ring-counter change and `TILE f=<frame> ERASE|DRAW col row old->new` for every plane-0 ring-tile erase/draw. In headless/SDL-dummy every pickup is followed by an ERASE of its 2x2 cells (cols x, x+1, rows r, r+1) at the pickup frame; a build where a ring stays in the centre should show missing or misplaced ERASE lines.
+- User report: with erase-history on, collected rings vanish in the side bands but stay in the middle (the native 4:3 area, which is the game's own frame); with erase-history off they stay everywhere.
+- Back-scroll test (wide vs 4:3) is identical for VRAM ring-cell writes; rings reappearing in a band after reversing direction come from the ROM side-tile path (history is not used across a direction reversal).
