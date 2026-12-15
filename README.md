@@ -1,4 +1,3 @@
-[README.md](https://github.com/user-attachments/files/36361036/README.md)
 # Sonic Pocket Adventure — PC Port
 
 **Sonic the Hedgehog Pocket Adventure** (Neo Geo Pocket Color, 1999) on PC, with **16:9 / 16:10 widescreen in every level**, **smooth motion at 60, 90 or 120 Hz**, **playable Super Sonic**, the **drop dash**, cheats and modern controls.

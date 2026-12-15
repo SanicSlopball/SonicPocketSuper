@@ -1,0 +1,39 @@
+800	A
+810	
+900	A
+910	
+1300	Right,B
+1330	Right
+1360	Right,B
+1390	Right
+1420	Right,B
+1450	Right
+1480	
+1500	Left,B
+1530	Left
+1560	Left,B
+1590	Left
+1620	Left,B
+1650	Left
+1680	Left,B
+1710	Left
+1740	Left,B
+1770	Left
+1800	Left,B
+1830	Left
+1860	Left,B
+1890	Left
+1920	Left,B
+1950	Left
+1980	Left,B
+2010	Left
+2040	Left,B
+2070	Left
+2100	Left,B
+2130	Left
+2160	Left,B
+2190	Left
+2220	Left,B
+2250	Left
+2280	Left,B
+2310	Left
