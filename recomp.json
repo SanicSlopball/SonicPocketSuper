@@ -1,0 +1,29 @@
+{
+  "$schema": "https://recomp.fyi/schema/v1.json",
+  "game": "Sonic the Hedgehog Pocket Adventure",
+  "system": "Neo Geo Pocket Color",
+  "type": "recomp",
+  "original": {
+    "region": "World",
+    "sha1": "5a881d8124d902b4a98d76362ad62566a86f0aba"
+  },
+  "project": "Sonic Pocket Adventure — PC Port",
+  "status": "playable",
+  "targets": [
+    "Windows"
+  ],
+  "approach": "Original game run on a TLCS-900/H interpreter with instruction hooks; SDL3 front end",
+  "maintainers": [
+    {
+      "name": "SanicSlopball",
+      "link": "https://github.com/SanicSlopball?tab=repositories"
+    }
+  ],
+  "links": [
+    {
+      "label": "Sonic Pocket Redux (merged in)",
+      "url": "https://github.com/pastamania/sonicpocketredux"
+    }
+  ],
+  "notes": "16:9/16:10 widescreen in every level, 60/90/120 Hz smoothing, Super Sonic, drop dash, cheats."
+}
